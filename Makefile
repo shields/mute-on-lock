@@ -19,7 +19,6 @@ SWIFT_BUILD_FLAGS ?= --disable-automatic-resolution
 .PHONY: setup ci-setup build test coverage lint fmt run version prepare-release release-tag release-bottle release-publish release-tap
 
 setup:
-	bun install --frozen-lockfile
 	lefthook install
 
 ci-setup:
@@ -41,14 +40,14 @@ coverage: test
 lint: actions-lock-verify-local
 	./tools/check-notices.sh
 	swift format lint --strict --recursive Package.swift Sources Tests tools/*.swift
-	bunx --no-install prettier --check .
+	bun fmt --no-script --check
 	shellcheck --external-sources tools/*.sh
 	shfmt -d tools/*.sh
 	if [[ -d .github/workflows ]]; then zizmor --persona pedantic --strict-collection .; fi
 
 fmt:
 	swift format format --in-place --recursive Package.swift Sources Tests tools/*.swift
-	bunx --no-install prettier --write .
+	bun fmt --no-script
 	shfmt -w tools/*.sh
 
 run: build
